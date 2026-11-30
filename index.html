@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bangkok Accessibility Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday civic project: warm, clear, honest about the barriers
+   IDEA a city wayfinding sign + transit map: international access blue, BTS green, warning orange for barriers
+   PICTURE an elevated Skytrain station: stairs in orange, a lone lift in blue, a wheelchair user stopped by a broken curb; then a hand-drawn Bangkok map of 47 places
+   COLOUR white ground, access blue #1450c8 dominant, green for fully accessible, orange for barriers
+   TYPE Anuphan (Thai + Latin) for display and text
+   LAYOUT laptop: title + figures across the top of a blue band, scene full width beneath; phone: title, scene, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1830);--ink:light-dark(#0d1b33,#eef3ff);--muted:light-dark(#46536f,#a9b6d3);--blue:light-dark(#1450c8,#7aa2ff);--green:light-dark(#1f8a3b,#5cc46f);--yellow:light-dark(#e3b100,#ffd23f);--orange:light-dark(#e8661c,#ff9a4d);--red:light-dark(#cf2a2a,#ff5d5d);--soft:light-dark(#eef3fc,#12244a);--line:light-dark(#d3dcee,#26395f);--card:light-dark(#ffffff,#10203f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,42px);font-weight:700}
+h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+p{margin:.6em 0;max-width:68ch}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:20;background:#1450c8;color:#fff;border-bottom:1px solid #0e3c9b}
+nav .in{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+nav .brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;margin-right:auto;color:#fff;text-decoration:none}
+nav .links{display:flex;gap:4px 16px;flex-wrap:wrap}
+nav .links a{color:#fff;text-decoration:none;font-size:15px;padding:6px 0;opacity:.92}
+nav .links a:hover,nav .links a:focus-visible{opacity:1;text-decoration:underline}
+.hero{background:#1450c8;color:#fff;padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(38px,6vw,64px);font-weight:700}
+.hero .lead{font-size:18px;color:#e6edff;margin-top:14px}
+.hero .figs{display:grid;gap:14px}
+.fig1{border-top:2px solid #ffffff55;padding-top:10px}
+.fig1 b{display:block;font-size:clamp(30px,4vw,44px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.fig1 span{font-size:15px;color:#dfe8ff}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid #fff;color:#fff;font-size:16px}
+.btn.solid{background:#fff;color:#1450c8}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffb547;outline-offset:2px}
+.scene{margin-top:28px;height:clamp(240px,32vw,400px);position:relative}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{font-size:14px;color:#dfe8ff;padding:10px 0 18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:18px;margin-top:28px}
+.stat{background:var(--soft);border-radius:14px;padding:18px}
+.stat b{display:block;font-size:clamp(28px,3.4vw,38px);line-height:1.05;color:var(--blue);font-weight:700}
+.stat p{margin:.4em 0 0;font-size:15px}
+.src{font-size:13px;color:var(--muted)}
+.src a{color:var(--muted)}
+.barriers{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px;margin-top:28px}
+.bar{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px}
+.bar svg{width:44px;height:44px;grid-row:span 3}
+.bar p{margin:.2em 0;font-size:15.5px}
+.prog{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:0}
+.prog li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.prog time{font-weight:700;color:var(--green);white-space:nowrap}
+.mission{background:var(--soft)}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:16px;margin-top:24px}
+.pillar{background:var(--card);border-radius:14px;padding:20px;border:1px solid var(--line)}
+.pillar .n{font-size:30px;font-weight:700;color:var(--blue);line-height:1}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.chip .dot{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid var(--bg)}
+.search{flex:1 1 220px;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 16px}
+.mapbox{position:relative;height:min(78vh,720px);min-height:460px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:light-dark(#f4f1e8,#0f1d38)}
+.mapbox svg text{pointer-events:none}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.mapbox svg.drag{cursor:grabbing}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px;z-index:2}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 20px Anuphan,sans-serif;cursor:pointer}
+.zoom button.wide{font-size:13px}
+.legend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;display:grid;gap:3px;z-index:2}
+.legend span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.legend i.ln{width:18px;height:4px;border-radius:2px}
+.side{display:flex;flex-direction:column;gap:12px;max-height:min(78vh,720px);min-height:460px}
+.detail{border-radius:16px;padding:16px 18px;background:var(--soft)}
+.detail h3{font-size:21px}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.b3{background:var(--green);color:#fff}.b2{background:var(--yellow);color:#1d1600}.b1{background:var(--orange);color:#fff}.b0{background:var(--red);color:#fff}
+.meta{font-size:14px;color:var(--muted);margin:6px 0}
+.list{overflow:auto;display:grid;gap:8px;padding-right:4px;align-content:start}
+.item{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;display:grid;gap:2px}
+.item[aria-current=true]{border-color:var(--blue);box-shadow:inset 4px 0 0 var(--blue)}
+.item b{font-size:15.5px}
+.item small{font-size:13px;color:var(--muted)}
+.count{font-size:14px;color:var(--muted)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px;margin-top:24px}
+.tip{border-left:4px solid var(--blue);padding:4px 0 4px 16px}
+.tip.no{border-color:var(--orange)}.tip.yes{border-color:var(--green)}
+.tip p{font-size:15.5px}
+form{display:grid;gap:14px;max-width:560px}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:96px;resize:vertical}
+button.go{min-height:46px;border-radius:999px;border:0;background:var(--blue);color:var(--bg);font:600 16px Anuphan,sans-serif;padding:0 22px;cursor:pointer;justify-self:start}
+.reports{display:grid;gap:8px;margin-top:6px}
+.rep{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px}
+footer{background:#0d1b33;color:#d8e2f8}
+footer a{color:#b9cdfa}
+footer ol{padding-left:1.2em;columns:2 22em;column-gap:40px;font-size:14px}
+footer li{break-inside:avoid;margin-bottom:6px}
+@media(max-width:860px){.hero .top,.grid2,.mapwrap{grid-template-columns:minmax(0,1fr)}.side{max-height:none;min-height:0}.list{max-height:420px}}
+@media(max-width:600px){nav .links{display:none}.mapbox{height:auto;min-height:0;overflow:visible;border:0;background:none}.mapbox svg{position:relative;height:420px;border-radius:16px;border:1px solid var(--line)}.legend{position:static;display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;border:0;padding:0;background:none}.prog li{grid-template-columns:minmax(0,1fr);gap:2px}.hero .figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cab{animation:none!important}}
+.cab{animation:lift 7s ease-in-out infinite}
+@keyframes lift{0%,15%{transform:translateY(0)}45%,65%{transform:translateY(-118px)}95%,100%{transform:translateY(0)}}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <div class="in">
+    <a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#fff"/><circle cx="13" cy="5.5" r="2.2" fill="#1450c8"/><path d="M12 8.5v7h6l2.5 5" stroke="#1450c8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 12.5a5.5 5.5 0 1 0 7.6 6.6" stroke="#1450c8" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Bangkok Accessibility Map</a>
+    <div class="links"><a href="#problem">The problem</a><a href="#barriers">Barriers</a><a href="#progress">Progress</a><a href="#mission">Our mission</a><a href="#map">Map</a><a href="#getting-around">Getting around</a><a href="#add">Add a place</a><a href="#about">About</a></div>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="in">
+    <div class="top">
+      <div>
+        <h1>Bangkok Accessibility Map</h1>
+        <p class="lead">For a wheelchair user in Bangkok, a broken footpath, a locked lift or a flight of temple steps can end a trip before it starts. This project sets out the problem honestly and maps the places you can really get into.</p>
+        <div class="btns"><a class="btn solid" href="#map">Open the map</a><a class="btn" href="#problem">Read the problem</a></div>
+        <p style="margin-top:16px;font-size:15px;color:#dfe8ff">A project by <b style="color:#fff">Pasit Chongnumcharoenchai</b></p>
+      </div>
+      <div class="figs">
+        <div class="fig1"><b>2,280,409</b><span>registered persons with disabilities in Thailand (Oct 2025)</span></div>
+        <div class="fig1"><b>54</b><span>places in Bangkok researched and colour-rated so far</span></div>
+      </div>
+    </div>
+    <div class="scene" role="img" aria-label="Illustration: an elevated Skytrain station reached by a long orange staircase, with a single blue lift. A wheelchair user waits at a broken curb on the street below.">
+      <svg id="scene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice"></svg>
+    </div>
+    <div class="cap">At most stations the stairs were built first. Lifts came later, often only after a court order and years of campaigning.</div>
+  </div>
+</header>
+
+<section class="band" id="problem">
+  <div class="in grid2">
+    <div>
+      <h2>The problem: a city built for people who can climb stairs</h2>
+      <p>Bangkok is one of the most exciting cities in Asia, and one of the hardest to move around if you use a wheelchair, walker or cane, push a pram, or are getting older. Wheelchair travel guides have called it one of the least accessible major cities in the region.</p>
+      <p>The barriers are physical (steps, broken pavements, missing ramps) and they are also about information. Most people have no reliable way to know, before they leave home, whether a place will let them in. So many simply stay home. Researchers and the UN in Thailand both link this lack of access to exclusion from school, jobs and public life.</p>
+    </div>
+    <div>
+      <div class="stats" style="margin-top:0">
+        <div class="stat"><b>2.28 million</b><p>registered persons with disabilities in Thailand, just over 3% of the population.</p><span class="src">APCD/DEP, Oct 2025</span></div>
+        <div class="stat"><b>55%</b><p>of registered persons with disabilities are aged 60 or older, so the need grows as Thailand ages.</p><span class="src">NADT / DEP data</span></div>
+        <div class="stat"><b>5 of 23</b><p>original Skytrain stations had lifts in 2015, when the Supreme Administrative Court ordered lifts at all of them.</p><span class="src">Bangkok Post</span></div>
+        <div class="stat"><b>Nearly half</b><p>of BTS stations are only conditionally or partly accessible, a Chulalongkorn University study found.</p><span class="src">Chulalongkorn thesis</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="barriers" style="padding-top:0">
+  <div class="in">
+    <h2>Barriers people face every day</h2>
+    <div class="barriers" id="barrierList"></div>
+  </div>
+</section>
+
+<section class="band" id="progress" style="padding-top:0">
+  <div class="in grid2">
+    <div>
+      <h2>What is getting better</h2>
+      <p>Disability activists have pushed hard, and in places it is working. The city has started rebuilding its footpaths to a new standard, the MRT has lifts at every station, and newer projects are designed with universal design advisers. Things still go wrong, though. Benjakitti Forest Park won praise for its design, yet an activist found curbs without ramps at one of its entrances.</p>
+      <p class="src">Progress is uneven, so this map rates each place on what it is like to visit today, not on what has been promised.</p>
+    </div>
+    <ol class="prog">
+      <li><time>2015</time><span>Disability groups win in court: the BMA is ordered to install lifts at all 23 original BTS stations.</span></li>
+      <li><time>2018</time><span>After activist Manit Intharapim broke a locked lift door at BTS Asok, City Hall commits 256 million baht for 19 more lifts at 16 stations.</span></li>
+      <li><time>2022</time><span>Benjakitti Forest Park opens with a 1.67 km skywalk built to universal design standards.</span></li>
+      <li><time>2025</time><span>BMA reports more than 1,100 km of footpaths improved. A new wheelchair ramp opens at Bangkok City Hall.</span></li>
+      <li><time>Mar 2026</time><span>The governor and disability advocates jointly audit new Lasalle Road sidewalks against a universal standard.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band mission" id="mission">
+  <div class="in">
+    <h2>How we want to help</h2>
+    <p>Our goal is simple: no one should have to guess whether they can get in. We want to make accessibility information easy to find, honest and kept up to date, and to use it to push for change.</p>
+    <div class="pillars">
+      <div class="pillar"><div class="n">1</div><h3>Map step-free places</h3><p>Put every accessible mall, museum, park, station and hospital we can verify on one free map, with the nearest accessible train station.</p></div>
+      <div class="pillar"><div class="n">2</div><h3>Rate honestly</h3><p>Four traffic-light colours (green: very friendly, yellow: moderate, orange: not really friendly, red: avoid or under construction), with notes on exactly what works.</p></div>
+      <div class="pillar"><div class="n">3</div><h3>Let users report</h3><p>Wheelchair users know best. Anyone can suggest a place or report a broken lift, so the map reflects real visits.</p></div>
+      <div class="pillar"><div class="n">4</div><h3>Push for fixes</h3><p>Share what we find with the BMA, transit operators and building owners so barriers get fixed and new projects get it right.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="map">
+  <div class="in">
+    <h2>Wheelchair-friendly places in Bangkok</h2>
+    <p>Green means very wheelchair friendly, yellow moderate, orange not really friendly, and red avoid for now or still under construction. The city is divided into areas, each coloured by how easy it is to get around in a wheelchair. Tap an area to see why it got its colour and which places are in it. Drag to move, use + and − to zoom. Every entry also says its rating in words.</p>
+    <div class="controls" id="catChips" role="group" aria-label="Filter by type"></div>
+    <div class="controls">
+      <div id="lvlChips" role="group" aria-label="Filter by access level" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500;min-height:44px"><input id="showPts" type="checkbox" style="width:20px;height:20px;min-height:0">Show places</label>
+      <input id="q" class="search" type="search" placeholder="Search places or stations" aria-label="Search places or stations">
+    </div>
+    <div class="mapwrap">
+      <div class="mapbox">
+        <svg id="geo" role="img" aria-label="Map of Bangkok divided into colour-rated areas"></svg>
+        <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" class="wide" aria-label="Show all of Bangkok">All</button></div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="background:var(--green)"></i>Very wheelchair friendly</span>
+          <span><i style="background:var(--yellow)"></i>Moderate</span>
+          <span><i style="background:var(--orange)"></i>Not really friendly</span>
+          <span><i style="background:var(--red)"></i>Avoid / still developing</span>
+          <span><i style="background:#b9bfcc"></i>Not surveyed yet</span>
+          <span><i class="ln" style="background:#5fae3a"></i>BTS <i class="ln" style="background:#2a5bb5;margin-left:6px"></i>MRT</span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="detail" id="detail" aria-live="polite"></div>
+        <div class="count" id="count"></div>
+        <div class="list" id="list"></div>
+      </div>
+    </div>
+    <p class="src">Positions are approximate and the rail lines are simplified. Entries marked "not yet verified on-site" are based on the building type and general reports, so please check before you go. Last researched 30 November 2026.</p>
+  </div>
+</section>
+
+<section class="band" id="getting-around" style="background:var(--soft)">
+  <div class="in">
+    <h2>Getting around: what works and what doesn't</h2>
+    <div class="tips">
+      <div class="tip yes"><h3>MRT subway (Blue and Purple lines)</h3><p>The best option. Every station has lifts, and staff help if asked. Wheelchair users with a disability card ride free on BTS and MRT.</p></div>
+      <div class="tip"><h3>BTS Skytrain</h3><p>Usable, but check your exact stations first. Siam (the main interchange) is fully accessible. Some lifts are hard to reach or need staff to unlock them.</p></div>
+      <div class="tip yes"><h3>Airport Rail Link</h3><p>Stations have accessibility features, and lifts are spacious, with braille buttons and voice announcements.</p></div>
+      <div class="tip no"><h3>City buses</h3><p>Not wheelchair accessible. Most guides advise avoiding them completely.</p></div>
+      <div class="tip"><h3>Taxis and Grab</h3><p>Fine if you can transfer and fold your chair, but many taxis have a gas tank filling the boot. Few drivers are trained to help. Grab has run a GrabAssist service for riders who need support.</p></div>
+      <div class="tip"><h3>Accessible vans</h3><p>Vans with ramps or lifts exist but are few. Book at least 24 hours ahead. Providers include Help &amp; Care Travel (+66 2720 5395) and BB Travels (WhatsApp +66 85 961 1226). The BMA has also run a free taxi-van service for disabled residents. Check current details before booking.</p></div>
+      <div class="tip no"><h3>River boats</h3><p>Public boats are crowded, with steps and gaps at piers. Cruise operators recommend boarding at ICONSIAM, where the pier is easier.</p></div>
+      <div class="tip yes"><h3>Malls as safe stops</h3><p>Modern malls almost always have lifts and accessible toilets, which makes them the most reliable places to rest, cool down and use the bathroom.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="add">
+  <div class="in grid2">
+    <div>
+      <h2>Add a place or report a barrier</h2>
+      <p>Been somewhere with a great ramp, or a lift that never works? Tell us. Your reports are saved on this device. Use "Copy my reports" to send them to the project team by message or email.</p>
+      <div class="reports" id="reports"></div>
+      <button class="go" id="copyRep" type="button" style="margin-top:12px;display:none">Copy my reports</button>
+      <p class="src" id="copyMsg" aria-live="polite"></p>
+    </div>
+    <form id="form">
+      <label for="p-name">Place name<input id="p-name" required placeholder="e.g. Central Rama 9"></label>
+      <label for="p-area">Area or nearest station<input id="p-area" placeholder="e.g. MRT Phra Ram 9"></label>
+      <label for="p-level">How accessible was it?<select id="p-level"><option value="3">Green: very wheelchair friendly</option><option value="2">Yellow: moderate</option><option value="1">Orange: not really friendly</option><option value="0">Red: avoid / still developing</option></select></label>
+      <label for="p-notes">What worked, what didn't?<textarea id="p-notes" placeholder="Ramps, lifts, toilets, staff help, steps, broken lifts…"></textarea></label>
+      <button class="go" type="submit">Save report</button>
+    </form>
+  </div>
+</section>
+
+<section class="band" id="about" style="background:var(--soft)">
+  <div class="in grid2">
+    <div>
+      <h2>About this project</h2>
+      <p style="font-size:18px;margin-top:14px">Bangkok Accessibility Map is an independent project created by <b>Pasit Chongnumcharoenchai</b>.</p>
+    </div>
+    <div>
+      <p>It started from a simple question: where in Bangkok can a wheelchair user actually go? The answer was scattered across travel blogs, news reports and research papers, and much of it was out of date.</p>
+      <p>This map brings that information together in one place, rates each area and place with a simple traffic-light system, and is being checked and expanded through site visits and reports from the community. It is a work in progress, and every report helps make it more accurate.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in">
+    <h2 style="font-size:26px">Sources</h2>
+    <ol id="sources"></ol>
+    <p style="margin-top:24px;font-weight:600;color:#fff">© 2026 Pasit Chongnumcharoenchai · Bangkok Accessibility Map</p>
+    <p class="src" style="color:#aebcdc">Bangkok Accessibility Map is an independent project. Accessibility changes, and lifts break, so always confirm before travelling.</p>
+  </div>
+</footer>
+
+<script>
+{
+const S={
+wt48:["WheelchairTravel: 48 hours in Bangkok","https://wheelchairtravel.org/48-hours-bangkok-5-wheelchair-accessible-things/"],
+wta:["WheelchairTravel: accessible things to do","https://wheelchairtravel.org/bangkok/attractions-sights"],
+wtt:["WheelchairTravel: public transport","https://wheelchairtravel.org/bangkok-public-transportation/"],
+wth:["WheelchairTravel: accessible hotels","https://wheelchairtravel.org/bangkok-hotels/"],
+wts:["WheelchairTravel: sidewalks","https://wheelchairtravel.org/bangkok/sidewalks"],
+wtx:["WheelchairTravel: wheelchair taxis","https://wheelchairtravel.org/bangkok-taxis/"],
+euanSea:["Euan's Guide: SEA LIFE Bangkok review","https://www.euansguide.com/venues/sea-life-bangkok-ocean-world-bangkok-7874/reviews/some-wheelchair-accessible-places-of-interest-in-bangkok-6676"],
+euanGP:["Euan's Guide: Grand Palace review","https://www.euansguide.com/venues/the-grand-palace-bangkok-10785/reviews/the-grand-palace-bangkok-in-a-push-wheelchair-10935"],
+dh:["Disabled Holidays: Bangkok","https://www.disabledholidays.com/search/far-east-and-asia-l34/thailand-l35/bangkok-l366/"],
+aaa:["AAA: ICONSIAM","https://ww1.aaa.com/tripcanvas/attraction/iconsiam-icon-siam-mall-VA113878"],
+t2a:["Ticket2Attraction: cruise FAQ","https://www.ticket2attraction.com/discount-tickets/white-orchid-river-cruise-seafood/"],
+us:["United Spinal: accessible travel guide, Thailand","https://unitedspinal.org/?p=87329"],
+inv:["Invacare: accessible things to do in Bangkok","https://invacare.eu.com/blog/?p=4102"],
+bacc:["BACC: plan your visit","https://www.bacc.or.th/en/plan-your-visit"],
+trip:["Tripoto: BACC","https://tripoto.com/bangkok/places-to-visit/bangkok-art-and-culture-centre"],
+ev:["Evaneos: disability in Thailand","https://www.evaneos.com/thailand/holidays/essential-information/6613-disability-in-thailand/"],
+oi:["Outlook India: Bangkok for elderly travellers","https://retirement.outlookindia.com/spend/travel/the-best-experiences-for-elderly-travellers-on-their-bangkok-tour"],
+arch:["Archello: Benjakitti Forest Park","https://archello.com/it/project/benjakitti-forest-park"],
+coco:["Coconuts: Manit Intharapim","https://coconuts.co/bangkok/features/manit-intharapim-elevator-punching-icon-fights-for-a-better-bangkok"],
+mdpi:["MDPI: universal design in Bangkok's parks","https://mdpi.com/2075-5309/15/16/2839"],
+cityhall:["The Nation: City Hall wheelchair ramp","https://www.nationthailand.com/thailand/bangkok/40052153"],
+bpTravel:["Bangkok Post: making travel available for everyone","https://www.bangkokpost.com/business/2570772/making-travel-available-for-everyone"],
+lasalle:["PR Bangkok: Lasalle sidewalk audit","https://pr-bangkok.com/?p=583462"],
+thaizer:["Thaizer: disabled travel guide","https://www.thaizer.com/disabled-travel-guide-to-bangkok-and-other-areas-of-thailand/"],
+dmk:["Don Mueang Airport: special assistance","https://donmueang.airportthai.co.th/service/airport-guide/detail/SpecialAssistanceFacilitiesandServices_DMK"],
+bpArl:["Bangkok Post: disabled slowly win through","https://www.bangkokpost.com/thailand/general/716524/disabled-slowly-win-through"],
+bpAsok:["Bangkok Post: Skytrain lifts after Asok incident","https://www.bangkokpost.com/thailand/pr/1427518/skytrain-will-make-lifts-more-accessible-to-disabled"],
+apcd:["APCD/DEP policy paper (Oct 2025)","https://www.apcdfoundation.org/sites/default/files/2026-01/DIEB%20Policy%20Paper%20Eng_1.pdf"],
+nadt:["NADT: annual report on disabled people","https://nadt.or.th/en/stat64.html"],
+pm:["Pattaya Mail: DepFund app","https://www.pattayamail.com/thailandnews/thailand-launches-depfund-app-to-boost-financial-access-for-persons-with-disabilities-506272"],
+bpCourt:["Bangkok Post: equal access for all","https://www.bangkokpost.com/business/general/481390/equal-access-for-all-the-next-challenge"],
+chula:["Chulalongkorn University: BTS vertical accessibility study","https://cuir.car.chula.ac.th/handle/123456789/80938"],
+bpReady:["Bangkok Post: ready, willing but disabled","https://bangkokpost.com/thailand/special-reports/836708/ready-willing-but-disabled"],
+tat:["Tourism Authority of Thailand: facilities for disabled travellers","https://www.tourismthailand.org/Articles/plan-your-trip-facilities-for-disabled-travellers"],
+leeds:["University of Leeds thesis: accessibility of Bangkok public transport","https://etheses.whiterose.ac.uk/20695"],
+un:["UN Thailand: more must be done","https://thailand.un.org/en/164550-more-must-be-done-those-disability"],
+lifts:["Bangkok Post: BMA agrees to install more lifts","https://www.pressreader.com/thailand/bangkok-post/20180519/281483572036782"],
+side:["The Nation: 1,100 km of sidewalks improved","https://www.nationthailand.com/news/general/40054635"],
+bpTaxi:["Bangkok Post: BMA taxi service for disabled","https://www.bangkokpost.com/thailand/general/2000447/new-lease-on-life-for-taxi-service"],
+bb:["WheelchairTraveling: BB Travels","https://wheelchairtraveling.com/?p=108495"],
+grab:["The Nation: GrabAssist","https://www.nationthailand.com/noname/30359824"],
+nation15:["The Nation: free transit for disabled riders","https://nationthailand.com/sustainability/40037847"],
+thr:["Thairath: Saladaeng sidewalk works","https://en.thairath.co.th/news/politic/2947887"],
+thg:["The Thaiger: Asoke footpath revamp","https://thethaiger.com/news/bangkok/walking-the-talk-bangkok-chief-to-revamp-asoke-footpaths-by-july"],
+pmLat:["Pattaya Mail: Lat Phrao sidewalk renovation","https://www.pattayamail.com/?p=472734"],
+inkl:["Bangkok Post via inkl: more disability lifts","https://www.inkl.com/news/bma-agrees-to-instal-more-disability-lifts"]
+};
+const CAT={mall:"Shopping mall",culture:"Museum & sights",park:"Park & public space",market:"Market & street",transit:"Transport",public:"Public building & footpath",health:"Hospital",hotel:"Hotel"};
+const LV={3:"Very wheelchair friendly",2:"Moderate",1:"Not really friendly",0:"Avoid / still developing"};
+// [name, category, level, lat, lng, nearest accessible transit, note, source keys]
+const P=[
+["Siam Paragon","mall",3,13.7466,100.5347,"BTS Siam","Step-free from the street and directly from BTS Siam. Lifts to every floor, accessible toilets, big food hall.",["wt48"]],
+["SEA LIFE Bangkok Ocean World","culture",3,13.7459,100.5350,"BTS Siam","Aquarium in Siam Paragon's basement. A reviewer rolled the whole route from car park to exit using a ramp and two sets of lifts.",["euanSea"]],
+["Siam Square One","mall",3,13.7448,100.5338,"BTS Siam","Open-air mall by Siam station described as fully accessible to wheelchair users.",["wta"]],
+["Siam Center & Siam Discovery","mall",3,13.7462,100.5318,"BTS Siam / National Stadium","Connected malls with skywalk links to BTS, lifts and accessible toilets.",[]],
+["CentralWorld","mall",3,13.7466,100.5393,"BTS Chit Lom (skywalk)","One of the city's biggest malls; ramps and lifts throughout.",["dh"]],
+["ICONSIAM","mall",3,13.7267,100.5106,"Gold Line Charoen Nakhon","Fully wheelchair accessible, with wheelchair rental and accessible toilets. Its riverside pier is the one cruise operators recommend for wheelchair boarding.",["aaa","t2a"]],
+["MBK Center","mall",2,13.7445,100.5300,"BTS National Stadium (skywalk)","Lifts and skywalk link to BTS. Busy, narrow aisles in some zones.",[]],
+["EmQuartier & Emporium","mall",3,13.7314,100.5697,"BTS Phrom Phong","Modern twin malls linked to the station by skywalk; lifts and accessible toilets.",[]],
+["Terminal 21 Asok","mall",3,13.7377,100.5604,"BTS Asok / MRT Sukhumvit","Linked to both lines. Lifts to all floors; a good accessible-toilet stop on Sukhumvit.",[]],
+["Central Embassy","mall",3,13.7437,100.5466,"BTS Phloen Chit (skywalk)","Spacious modern mall with level floors, lifts and accessible toilets.",[]],
+["Samyan Mitrtown","mall",3,13.7334,100.5285,"MRT Sam Yan (direct link)","Direct underground link to the MRT; open 24 hours in parts.",[]],
+["Central Ladprao","mall",3,13.8162,100.5605,"MRT Phahon Yothin","Large mall next to the MRT with lifts and accessible parking.",[]],
+["Platinum Fashion Mall & Pratunam","market",2,13.7502,100.5395,"ARL Ratchaprarop","Covered sidewalks with curb cuts make it easy to roll up to stalls. Very crowded.",["wt48"]],
+["Chatuchak Weekend Market","market",2,13.7999,100.5508,"MRT Chatuchak Park / Kamphaeng Phet","Street-level lanes are rollable, but more than 150,000 visitors a week make it very congested. Go early.",["wta","us"]],
+["Asiatique The Riverfront","market",2,13.7046,100.5030,"BTS Saphan Taksin + shuttle boat","Flat open-air night market. Some uneven paving; shuttle boats are hard to board.",[]],
+["Yaowarat (Chinatown)","market",1,13.7398,100.5100,"MRT Wat Mangkon","On a wheelchair traveller's list of top attractions, but footpaths are narrow, crowded and full of curbs.",["us"]],
+["Khao San Road","market",1,13.7590,100.4972,"No rail nearby (taxi)","The street itself is flat, but crowds, curbs and no nearby rail make it hard work.",["inv"]],
+["Bangkok Art and Culture Centre (BACC)","culture",3,13.7467,100.5302,"BTS National Stadium (3rd-floor link)","Free gallery linked to BTS at the 3rd floor. Ramps, lifts, accessible toilets and parking.",["bacc","trip"]],
+["Wat Traimit (Golden Buddha)","culture",2,13.7378,100.5135,"MRT Hua Lamphong","The newer temple building that houses the Golden Buddha is wheelchair accessible.",["wta"]],
+["Grand Palace & Wat Phra Kaew","culture",1,13.7500,100.4913,"MRT Sanam Chai","Lawns and wide courtyards are rollable; many halls have steps. A reviewer had to park about 500 m away. Regular taxis' gas tanks may leave no room for a chair.",["wta","euanGP"]],
+["Wat Pho (Reclining Buddha)","culture",1,13.7465,100.4930,"MRT Sanam Chai","Partly accessible. Steps and uneven paths in many areas.",["ev","dh"]],
+["Wat Arun","culture",1,13.7437,100.4889,"Cross-river ferry (steps)","Grounds and riverside are accessible; the central tower has very steep stairs.",["oi"]],
+["National Museum Bangkok","culture",2,13.7576,100.4925,"MRT Sanam Chai (taxi)","Reported to be more accessible than the nearby temples.",["dh"]],
+["Baiyoke Tower II","culture",3,13.7543,100.5404,"ARL Ratchaprarop","The tower and its viewing decks are wheelchair accessible.",["wta"]],
+["Museum Siam","culture",2,13.7441,100.4943,"MRT Sanam Chai","Interactive history museum next to the MRT, in a restored older building.",[]],
+["Jim Thompson House","culture",1,13.7493,100.5283,"BTS National Stadium","Traditional raised teak houses with steps; gardens and shop easier.",[]],
+["King Power Mahanakhon SkyWalk","culture",3,13.7234,100.5283,"BTS Chong Nonsi","Observation deck reached by lift.",[]],
+["Lumphini Park","park",3,13.7314,100.5414,"MRT Lumphini / Si Lom","Well-kept paths around the lake, used every day by joggers and cyclists.",["wt48","wta"]],
+["Benjakitti Forest Park","park",2,13.7295,100.5585,"MRT Queen Sirikit Centre","A 1.67 km skywalk built to universal design standards. An activist found curbs without ramps at one entrance.",["arch","coco"]],
+["Chulalongkorn Centenary Park","park",2,13.7387,100.5248,"MRT Sam Yan","New park studied for its universal design; wide, level paths.",["mdpi"]],
+["Chatuchak (Railway) Park","park",2,13.8067,100.5530,"MRT Chatuchak Park","Large park included in the same universal design study; long paved loops.",["mdpi"]],
+["Chao Phraya Sky Park","park",2,13.7392,100.4995,"MRT Sanam Chai (taxi)","Elevated river park on an old rail bridge; check that the lift is working.",[]],
+["Queen Sirikit National Convention Center","public",3,13.7234,100.5597,"MRT Queen Sirikit Centre","Rebuilt convention centre with an MRT link, lifts and accessible toilets.",[]],
+["Bangkok City Hall (Sao Chingcha)","public",2,13.7524,100.5006,"MRT Sam Yot","A new wheelchair ramp at the front opened in July 2025.",["cityhall"]],
+["Silom footpath","public",2,13.7262,100.5320,"BTS Sala Daeng / MRT Si Lom","Named as an example of a public project designed for inclusivity.",["bpTravel"]],
+["Lasalle Road sidewalks","public",2,13.6670,100.6130,"BTS Bearing","New sidewalks audited by the governor and disability advocates in March 2026.",["lasalle"]],
+["Siam BTS interchange","transit",3,13.7456,100.5341,"BTS Sukhumvit + Silom lines","The only transfer between the two BTS lines. Fully accessible with lifts.",["wtt"]],
+["BTS Asok / MRT Sukhumvit","transit",2,13.7375,100.5608,"BTS + MRT","The MRT has lifts at every station. In 2018 the Asok BTS lift was locked and required a form, which led to reforms.",["wtt","bpAsok"]],
+["Mo Chit BTS / Chatuchak Park MRT","transit",3,13.8028,100.5537,"BTS + MRT","Listed as an accessible BTS–MRT connection.",["wtt"]],
+["Krung Thep Aphiwat Central Terminal","transit",2,13.8040,100.5395,"MRT Bang Sue / Red Line","Huge new rail hub with lifts; long distances to cover inside.",[]],
+["Airport Rail Link, Phaya Thai","transit",3,13.7566,100.5345,"ARL + BTS Phaya Thai","ARL stations have accessibility features; spacious lifts with braille and voice announcements.",["bpArl","thaizer"]],
+["Suvarnabhumi Airport","transit",3,13.6900,100.7501,"ARL Suvarnabhumi","Facilities for disabled travellers described as reasonably good.",["thaizer"]],
+["Don Mueang Airport","transit",2,13.9126,100.6067,"SRT Red Line Don Mueang","Free wheelchair loan at T1 level 3 door 6 and T2 level 3 door 11. Some domestic flights board by stairs.",["dmk","thaizer"]],
+["Sathorn Pier (public express boats)","transit",0,13.7186,100.5137,"BTS Saphan Taksin","Main river hub, but public boats are crowded, with steps and gaps. Use ICONSIAM's pier or a cruise that boards there instead.",["thaizer","t2a"]],
+["Khlong Saen Saep canal boats","transit",0,13.7480,100.5430,"Pratunam pier","Fast commuter boats with steep steps and gaps at the piers. Not usable in a wheelchair.",[]],
+["BTS Chong Nonsi lift","transit",1,13.7237,100.5294,"BTS Chong Nonsi","Its lift was reported to stand in the middle of the road, which makes it hard to use.",["inkl"]],
+["Golden Mount (Wat Saket)","culture",0,13.7538,100.5066,"MRT Sam Yot (taxi)","The hilltop temple is reached only by around 300 stairs. Only the base courtyard is reachable.",[]],
+["Saladaeng Road sidewalk works","public",0,13.7268,100.5380,"BTS Sala Daeng / MRT Si Lom","Under construction: the whole old sidewalk between Silom and North Sathorn was removed at once. Avoid until tiling is finished.",["thr"]],
+["Asok Montri Road footpath","public",0,13.7425,100.5628,"BTS Asok / MRT Sukhumvit","A key link between two stations, on an old sand base prone to collapse. Renovation was planned from mid-2025, so check progress.",["thg"]],
+["Lat Phrao Road sidewalks","public",0,13.7960,100.6050,"MRT Lat Phrao","A 20 km sidewalk rebuild toward Lam Sali is under way. Expect closures and detours until it's done.",["pmLat"]],
+["Bumrungrad International Hospital","health",3,13.7460,100.5524,"BTS Nana / Phloen Chit","Large international hospital with step-free entrances and wheelchairs on hand.",[]],
+["Siriraj Hospital","health",2,13.7590,100.4855,"MRT Bang Khun Non / Siriraj pier","Major public hospital with lifts; very busy, older buildings in places.",[]],
+["Radisson Blu Plaza Bangkok","hotel",3,13.7362,100.5617,"BTS Asok / MRT Sukhumvit","A wheelchair travel writer stayed here and praised the area's access and links to accessible transport.",["wt48"]],
+["AETAS Lumpini","hotel",3,13.7258,100.5457,"MRT Lumphini","Listed among hotels with accessible rooms and roll-in showers.",["wth"]]
+];
+const BAR=[
+["Broken, blocked footpaths","Pavements are bumpy and badly maintained, with potholes, few curb cuts and stalls blocking the way. Many people roll in the road instead.",["bpCourt","wts"],"M6 34h32M10 34l4-8h8l3 4h9 M14 22v-6M30 30l4 4"],
+["Stairs to the Skytrain","BTS ticket halls and platforms are levels above the street. When the court ruled in 2015, only 5 of 23 original stations had lifts.",["bpCourt","tat"],"M6 38h8v-6h8v-6h8v-6h8v-6h4"],
+["Lifts that are locked or broken","Lifts are often out of service or locked and need staff and paperwork. Station guards have carried users up escalators in their chairs.",["bpReady","bpAsok"],"M12 6h20v32H12z M22 14l-4 5h8z M22 30l-4-5h8z"],
+["Buses you can't board","City buses are not wheelchair accessible, which cuts off the cheapest way to get around.",["wtt","tat"],"M8 10h28v20H8z M8 20h28 M13 34a3 3 0 1 0 0.1 0M31 34a3 3 0 1 0 0.1 0"],
+["Taxis without room or training","Many taxis carry a gas tank in the boot, and few drivers are trained to help. Accessible vans are few and must be booked a day ahead.",["euanGP","tat","wtx"],"M6 26l4-10h24l4 10v6H6z M12 36a3 3 0 1 0 .1 0M32 36a3 3 0 1 0 .1 0"],
+["Steps at temples and heritage sites","Many famous temples have steps and uneven ground; at some, around 20 steps lead inside.",["wta","dh"],"M22 6l12 10H10z M12 16v14M32 16v14M8 30h28v4H8zM4 34h36v4H4z"],
+["New builds that miss details","Even celebrated projects can leave a curb without a ramp at the entrance. Universal design has to be checked on-site.",["coco"],"M6 30h14v-8h18 M20 30v-8"],
+["Not knowing before you go","There's no single trusted source on which places are accessible, so people avoid trips or pick stations by accessibility rather than distance.",["chula","leeds","un"],"M22 6a16 16 0 1 0 .1 0 M17 17a5 5 0 1 1 7 5c-2 1-2 2-2 4M22 31v1"]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const srcLinks=keys=>keys.length?keys.map(k=>`<a href="${S[k][1]}" target="_blank" rel="noopener">${esc(S[k][0])}</a>`).join(" · "):"Not yet verified on-site";
+
+document.getElementById("barrierList").innerHTML=BAR.map(b=>`<div class="bar"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="var(--soft)"/><path d="${b[3]}" fill="none" stroke="var(--orange)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>${esc(b[0])}</h3><p>${esc(b[1])}</p><span class="src">${srcLinks(b[2])}</span></div>`).join("");
+
+const used=["apcd","pm","nadt","bpCourt","chula","bpReady","bpAsok","lifts","tat","leeds","un","wts","side","cityhall","lasalle","arch","coco","bpTaxi","bb","grab","nation15","wtx"];
+P.forEach(p=>p[7].forEach(k=>{if(!used.includes(k))used.push(k)}));
+document.getElementById("sources").innerHTML=used.map(k=>`<li><a href="${S[k][1]}" target="_blank" rel="noopener">${esc(S[k][0])}</a></li>`).join("");
+
+/* hero scene */
+const sc=document.getElementById("scene");
+let h=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7ae6"/><stop offset="1" stop-color="#1450c8"/></linearGradient><linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".55"/><stop offset="1" stop-color="#9cc7ff" stop-opacity=".3"/></linearGradient></defs><rect width="1200" height="400" fill="url(#sky)"/>`;
+let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+for(let x=-20;x<1220;){const w=40+rnd()*70,ht=70+rnd()*150;h+=`<rect x="${x}" y="${330-ht}" width="${w}" height="${ht}" fill="#2d66d8"/>`;for(let wy=330-ht+12;wy<320;wy+=18)for(let wx=x+8;wx<x+w-10;wx+=14)if(rnd()>.45)h+=`<rect x="${wx}" y="${wy}" width="6" height="8" fill="#5b8ef0"/>`;x+=w+6}
+for(let x=-40;x<1240;){const w=60+rnd()*60,ht=40+rnd()*80;h+=`<rect x="${x}" y="${330-ht}" width="${w}" height="${ht}" fill="#1a4fbf"/>`;x+=w+30+rnd()*60}
+for(let x=90;x<1200;x+=230)h+=`<rect x="${x}" y="196" width="30" height="134" fill="#dbe4f5"/><rect x="${x+20}" y="196" width="10" height="134" fill="#b4c3e2"/>`;
+h+=`<rect x="0" y="170" width="1200" height="26" fill="#eef3fc"/><rect x="0" y="196" width="1200" height="8" fill="#a9bbe0"/>`;
+h+=`<rect x="60" y="124" width="380" height="46" rx="14" fill="#ffffff"/><rect x="60" y="156" width="380" height="7" fill="#62b33f"/>`;
+for(let x=84;x<420;x+=46)h+=`<rect x="${x}" y="133" width="32" height="16" rx="3" fill="#163f9a"/>`;
+h+=`<path d="M560 110h440l-20-22H580z" fill="#ffffff"/><rect x="580" y="110" width="400" height="6" fill="#c9d6ef"/><rect x="600" y="116" width="8" height="54" fill="#dbe4f5"/><rect x="960" y="116" width="8" height="54" fill="#dbe4f5"/>`;
+let st="M610 330";for(let i=0;i<10;i++){st+=` h16 v-14`}st+=" h10 V330z";
+h+=`<path d="${st}" fill="#ff6a45"/><path d="M610 330 l170 -140 v10 l-160 130z" fill="#d94a26" opacity=".55"/>`;
+h+=`<rect x="860" y="96" width="96" height="234" fill="url(#glass)" stroke="#ffffff" stroke-width="5"/><g class="cab"><rect x="868" y="252" width="80" height="72" rx="6" fill="#ffffff"/><rect x="884" y="262" width="48" height="48" rx="8" fill="#1450c8"/><circle cx="906" cy="270" r="3.6" fill="#fff"/><path d="M904 276v12h10l4 8" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M899 283a8 8 0 1 0 11 10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+h+=`<rect x="0" y="330" width="1200" height="70" fill="#0c3a9e"/><rect x="0" y="330" width="1200" height="16" fill="#c9d4ea"/>`;
+for(let x=0;x<1200;x+=40)h+=`<rect x="${x}" y="330" width="1.5" height="16" fill="#9fb0d4"/>`;
+h+=`<path d="M380 330l12 6-8 4 10 6" stroke="#5f73a3" stroke-width="2" fill="none"/><rect x="400" y="316" width="140" height="14" fill="#c9d4ea"/><rect x="400" y="316" width="140" height="4" fill="#ffffff"/><ellipse cx="470" cy="372" rx="34" ry="7" fill="#08296f"/>`;
+h+=`<g transform="translate(300 262)"><ellipse cx="30" cy="68" rx="46" ry="5" fill="#08296f" opacity=".55"/><circle cx="34" cy="2" r="11" fill="#fff"/><path d="M30 14 q-4 22 2 34 h26 l10 18" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 22 l20 10" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="28" cy="46" r="21" fill="none" stroke="#ffb547" stroke-width="6"/><circle cx="62" cy="64" r="5" fill="#ffb547"/></g>`;
+sc.innerHTML=h;
+
+/* map */
+const svg=document.getElementById("geo");
+const pr=(la,ln)=>[(ln-100.44)*971.3,(13.95-la)*1000];
+const RIVER=[[13.87,100.497],[13.84,100.512],[13.815,100.52],[13.80,100.518],[13.782,100.507],[13.765,100.494],[13.752,100.4895],[13.744,100.4905],[13.739,100.4975],[13.733,100.507],[13.727,100.5125],[13.719,100.5135],[13.712,100.511],[13.704,100.499],[13.695,100.503],[13.688,100.52],[13.684,100.535],[13.69,100.556],[13.703,100.566],[13.69,100.585],[13.67,100.585],[13.655,100.57],[13.64,100.565]];
+const RN=RIVER.slice(0,16);
+const rl=la=>{for(let i=0;i<RN.length-1;i++){const[a,b]=[RN[i],RN[i+1]];if(la<=a[0]&&la>=b[0]){const t=(a[0]-la)/(a[0]-b[0]);return a[1]+t*(b[1]-a[1])}}return RN[RN.length-1][1]};
+const rpts=(n,s)=>[[n,rl(n)],...RN.filter(c=>c[0]<n&&c[0]>s),[s,rl(s)]];
+const rect=(n,s,w,e)=>[[n,w],[n,e],[s,e],[s,w]];
+const east=(n,s,e)=>[[n,e],[s,e],...rpts(n,s).reverse()];
+const west=(n,s,w)=>[[n,w],...rpts(n,s),[s,w]];
+const ZONES=[
+["Thonburi",1,west(13.80,13.69,100.45),"West bank of the river. Wat Arun's grounds are fine but its tower is steep; Siriraj Hospital is busy and older. Few lifts, many small lanes and canals."],
+["Khlong San riverside (ICONSIAM)",3,west(13.735,13.715,100.495),"ICONSIAM is fully accessible with wheelchair rental, a Gold Line link, and the river pier cruise operators recommend for wheelchair users."],
+["Chatuchak & Bang Sue",2,east(13.83,13.79,100.59),"Big parks, the weekend market and the new central rail terminal. Mostly flat and served by accessible MRT/BTS links, but the market gets very crowded."],
+["Lat Phrao & Bang Kapi",0,rect(13.83,13.77,100.59,100.66),"A 20 km sidewalk rebuild along Lat Phrao Road is still under way. Expect closures and detours."],
+["Phaya Thai & Dusit",2,[...rpts(13.79,13.768),[13.768,100.522],[13.758,100.522],[13.758,100.548],[13.79,100.548]],"The Airport Rail Link at Phaya Thai is accessible; the wider area has older footpaths. Rated on only a few places so far."],
+["Rattanakosin (Old Town)",1,east(13.768,13.745,100.522),"Grand Palace, Wat Pho, Golden Mount and Khao San Road. Wide palace courtyards, but many steps, uneven paths and few accessible toilets. MRT Sanam Chai and Sam Yot help."],
+["Chinatown (Yaowarat)",1,east(13.745,13.733,100.522),"Narrow, crowded footpaths with high curbs. The Golden Buddha temple's new building and MRT Wat Mangkon are the accessible exceptions."],
+["Siam & Pathumwan",3,rect(13.758,13.733,100.522,100.548),"The most accessible part of Bangkok: the fully accessible Siam BTS interchange, skywalks into big malls, BACC, SEA LIFE and new parks."],
+["Ratchada & Rama 9",2,rect(13.79,13.745,100.548,100.59),"MRT stations all have lifts and the malls are modern, but footpaths between them are patchy."],
+["Silom & Sathorn",2,east(13.733,13.715,100.548),"Lumphini Park and the redesigned Silom footpath are good. But the Saladaeng sidewalk is under construction and the Chong Nonsi lift stands in the road."],
+["Sukhumvit (Asok–Ekkamai)",3,rect(13.745,13.715,100.548,100.59),"Malls linked to BTS by skywalk, Benjakitti's universal design skywalk and the MRT at Asok/Sukhumvit. The Asok Montri footpath is the weak spot."],
+["Phra Khanong & On Nut",-1,rect(13.77,13.715,100.59,100.66),"Not surveyed yet. Add a place below to help rate this area."],
+["Khlong Toei & Rama 4",-1,rect(13.715,13.69,100.548,100.59),"Not surveyed yet. The BMA has rebuilt walkways near Khlong Toei Market with ramps."],
+["Charoen Krung & Rama 3",2,east(13.715,13.69,100.548),"Asiatique is flat and open-air; Sathorn Pier's public boats are hard to board. Use BTS Saphan Taksin."],
+["Bang Na & Lasalle",0,rect(13.715,13.65,100.59,100.66),"Still developing: new sidewalks on Lasalle Road were audited by disability advocates in 2026; many other streets are still old."],
+["Bang Krachao",1,[[13.70,100.545],[13.694,100.562],[13.68,100.578],[13.664,100.574],[13.664,100.552],[13.678,100.54]],"A green 'lung' inside the river bend, reached mainly by small boats with steps. Paths are narrow."]
+];
+const LAB=[["Thonburi",13.755,100.468],["ICONSIAM",13.7245,100.503],["Chatuchak",13.812,100.552],["Lat Phrao",13.80,100.625],["Dusit",13.777,100.530],["Old Town",13.757,100.509],["Chinatown",13.739,100.512],["Siam",13.7455,100.535],["Ratchada",13.768,100.569],["Silom",13.724,100.533],["Sukhumvit",13.730,100.569],["Phra Khanong",13.742,100.625],["Khlong Toei",13.702,100.569],["Charoen Krung",13.702,100.528],["Bang Na",13.682,100.625],["Bang Krachao",13.681,100.560]];
+const ZC=l=>l<0?"#b9bfcc":["var(--red)","var(--orange)","var(--yellow)","var(--green)"][l];
+const ZL=l=>l<0?"Not surveyed yet":LV[l];
+const inPoly=(la,ln,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[yi,xi]=poly[i],[yj,xj]=poly[j];if((yi>la)!==(yj>la)&&ln<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}return c};
+const zoneOf=p=>{for(let i=ZONES.length-1;i>=0;i--)if(inPoly(p[3],p[4],ZONES[i][2]))return i;return -1};
+P.forEach(p=>p.z=zoneOf(p));
+const BTS1=[[13.8026,100.5538],[13.7937,100.5498],[13.7796,100.5446],[13.7628,100.5372],[13.7568,100.5338],[13.7516,100.5316],[13.7456,100.5341],[13.7441,100.5430],[13.7430,100.5487],[13.7405,100.5551],[13.7370,100.5603],[13.7305,100.5697],[13.7243,100.5784],[13.7194,100.5851],[13.7056,100.6010],[13.6890,100.6050],[13.6611,100.6016]];
+const BTS2=[[13.7465,100.5291],[13.7456,100.5341],[13.7397,100.5393],[13.7286,100.5343],[13.7237,100.5294],[13.7193,100.5214],[13.7187,100.5143],[13.7210,100.5030],[13.7212,100.4954]];
+const MRT=[[13.7300,100.4740],[13.7380,100.4855],[13.7440,100.4940],[13.7470,100.5020],[13.7425,100.5105],[13.7377,100.5170],[13.7325,100.5290],[13.7295,100.5370],[13.7255,100.5455],[13.7225,100.5540],[13.7230,100.5600],[13.7380,100.5612],[13.7487,100.5635],[13.7575,100.5650],[13.7660,100.5700],[13.7785,100.5735],[13.7895,100.5740],[13.7990,100.5745],[13.8060,100.5730],[13.8135,100.5610],[13.8030,100.5535],[13.7980,100.5480],[13.8030,100.5395]];
+const START={cx:112,cy:208,w:215};
+let vb={...START},sel=null,selZ=-1,cat="all",lvl=-1,q="",showPts=false;
+const vis=()=>P.filter(p=>(cat==="all"||p[1]===cat)&&(lvl<0||p[2]===lvl)&&(!q||(p[0]+" "+p[5]+" "+p[6]).toLowerCase().includes(q)));
+const col=l=>["var(--red)","var(--orange)","var(--yellow)","var(--green)"][l];
+const path=a=>a.map((c,i)=>{const[x,y]=pr(c[0],c[1]);return(i?"L":"M")+x.toFixed(2)+" "+y.toFixed(2)}).join("");
+const MB="light-dark(#eef0f4,#0f1d38)";
+const drawMap=()=>{
+  const W=svg.clientWidth||700,H=svg.clientHeight||500;const vh=vb.w*H/W,k=vb.w/W;
+  svg.setAttribute("viewBox",`${vb.cx-vb.w/2} ${vb.cy-vh/2} ${vb.w} ${vh}`);
+  let o=`<rect x="-300" y="-300" width="1000" height="1000" style="fill:${MB}"/>`;
+  ZONES.forEach((z,i)=>{const on=i===selZ;o+=`<path class="zn" data-z="${i}" d="${path(z[2])}Z" style="fill:color-mix(in srgb,${ZC(z[1])} ${on?88:62}%,${MB});stroke:${on?"var(--ink)":"light-dark(#fff,#0b1830)"};cursor:pointer" stroke-width="${(on?3:2)*k}" stroke-linejoin="round"/>`});
+  o+=`<path d="${path(RIVER)}" fill="none" style="stroke:light-dark(#7fb3ea,#2f63a8)" stroke-width="${Math.max(2.6,10*k)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const[rx,ry]=pr(13.792,100.511);o+=`<text x="${rx}" y="${ry}" font-size="${12*k}" font-style="italic" style="fill:light-dark(#2f63a8,#9cc0ff);paint-order:stroke;stroke:${MB};stroke-width:${3*k}px" transform="rotate(-70 ${rx} ${ry})" text-anchor="middle">Chao Phraya River</text>`;
+  [[BTS1,"#4f9e2c"],[BTS2,"#007a55"],[MRT,"#2a5bb5"]].forEach(([l,c])=>{o+=`<path d="${path(l)}" fill="none" stroke="${c}" stroke-width="${2.6*k}" stroke-linejoin="round" opacity=".8" style="pointer-events:none"/>`});
+  ZONES.forEach((z,i)=>{const xs=[],ys=[];z[2].forEach(c=>{const[x,y]=pr(c[0],c[1]);xs.push(x);ys.push(y)});const bw=(Math.max(...xs)-Math.min(...xs))/k,bh=(Math.max(...ys)-Math.min(...ys))/k;const L=LAB[i];const[cx,cy]=pr(L[1],L[2]);
+    const big=vb.w<90?ZONES[i][0].replace(/ \(.*\)/,""):L[0];const st=`paint-order:stroke;stroke:light-dark(#ffffffd9,#0b1830d9);stroke-width:${4*k}px`;
+    if(bw<big.length*7.6+8)return;
+    o+=`<text x="${cx}" y="${cy}" text-anchor="middle" font-size="${13.5*k}" font-weight="700" style="fill:var(--ink);${st}">${esc(big)}</text>`;
+    if(bw>130&&bh>46)o+=`<text x="${cx}" y="${cy+15*k}" text-anchor="middle" font-size="${11.5*k}" style="fill:var(--ink);${st}">${esc(ZL(z[1]))}</text>`;});
+  if(showPts){const v=vis(),lab=vb.w<55;
+  v.forEach(p=>{const[x,y]=pr(p[3],p[4]);const on=sel===p;const r=(on?8:5.5)*k;
+    o+=`<g class="pt" data-i="${P.indexOf(p)}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(p[0])}, ${LV[p[2]]}"><circle cx="${x}" cy="${y}" r="${r+6*k}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" style="fill:${col(p[2])};stroke:light-dark(#fff,#0b1830)" stroke-width="${2*k}"/>${on?`<circle cx="${x}" cy="${y}" r="${r+3.5*k}" fill="none" style="stroke:var(--ink)" stroke-width="${1.6*k}"/>`:""}</g>`;
+    if(lab||on)o+=`<text x="${x+10*k}" y="${y+4*k}" font-size="${12*k}" font-weight="600" style="fill:var(--ink);paint-order:stroke;stroke:light-dark(#fff,#0b1830);stroke-width:${4*k}px">${esc(p[0])}</text>`;});}
+  svg.innerHTML=o;
+};
+const ro=new ResizeObserver(drawMap);ro.observe(svg);
+
+const detail=document.getElementById("detail"),list=document.getElementById("list"),count=document.getElementById("count");
+const zbadge=l=>l<0?`<span class="badge" style="background:#b9bfcc;color:#1d2433">Not surveyed yet</span>`:`<span class="badge b${l}">${LV[l]}</span>`;
+const showDetail=()=>{
+  if(sel){const p=sel;detail.innerHTML=`<span class="badge b${p[2]}">${LV[p[2]]}</span><h3 style="margin-top:8px">${esc(p[0])}</h3><div class="meta">${esc(CAT[p[1]])} · ${esc(p[5])}${p.z>=0?" · "+esc(ZONES[p.z][0]):""}</div><p style="margin:.4em 0;font-size:15.5px">${esc(p[6])}</p><div class="src">Source: ${srcLinks(p[7])}</div>`;return}
+  if(selZ>=0){const z=ZONES[selZ];detail.innerHTML=`${zbadge(z[1])}<h3 style="margin-top:8px">${esc(z[0])}</h3><p style="margin:.4em 0;font-size:15.5px">${esc(z[3])}</p>`;return}
+  const t=[3,2,1,0,-1].map(l=>`<div style="display:grid;grid-template-columns:11.5em minmax(0,1fr);gap:8px;align-items:start;margin:6px 0">${zbadge(l)}<span style="font-size:14px">${ZONES.filter(z=>z[1]===l).map(z=>esc(z[0].replace(/ \(.*\)/,""))).join(", ")||"none"}</span></div>`).join("");
+  detail.innerHTML=`<h3>Bangkok by area</h3><p class="meta">Tap an area on the map to see why it got its colour.</p>${t}`;
+};
+const renderList=()=>{
+  let v=vis();if(selZ>=0&&!sel)v=v.filter(p=>p.z===selZ);
+  v.sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0]));
+  count.textContent=selZ>=0&&!sel?`${v.length} places in ${ZONES[selZ][0]}`:`Showing ${v.length} of ${P.length} places`;
+  list.innerHTML=v.length?v.map(p=>`<button class="item" data-i="${P.indexOf(p)}" aria-current="${sel===p}"><b>${esc(p[0])}</b><small><span class="badge b${p[2]}">${LV[p[2]]}</span> ${esc(CAT[p[1]])} · ${esc(p[5])}</small></button>`).join(""):`<p class="meta">No places here yet. Add one below.</p>`;
+};
+const pick=(p,fly)=>{sel=p;selZ=p.z;if(!showPts){showPts=true;document.getElementById("showPts").checked=true}if(fly){const[x,y]=pr(p[3],p[4]);vb={cx:x,cy:y,w:Math.min(vb.w,70)}}drawMap();showDetail();renderList()};
+const pickZ=i=>{sel=null;selZ=i===selZ?-1:i;drawMap();showDetail();renderList()};
+const refresh=()=>{if(sel&&!vis().includes(sel))sel=null;drawMap();showDetail();renderList()};
+
+const cats=[["all","All types"],...Object.entries(CAT)];
+const cc=document.getElementById("catChips");
+cc.innerHTML=cats.map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${k==="all"}">${esc(v)}</button>`).join("");
+cc.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;cc.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));refresh()});
+const lc=document.getElementById("lvlChips");
+lc.innerHTML=[[-1,"Any rating"],[3,LV[3]],[2,LV[2]],[1,LV[1]],[0,LV[0]]].map(([k,v])=>`<button class="chip" data-l="${k}" aria-pressed="${k<0}">${k>=0?`<span class="dot" style="background:${col(k)}"></span>`:""}${esc(v)}</button>`).join("");
+lc.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lvl=+b.dataset.l;lc.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));refresh()});
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();refresh()});
+document.getElementById("showPts").addEventListener("change",e=>{showPts=e.target.checked;drawMap()});
+list.addEventListener("click",e=>{const b=e.target.closest(".item");if(b)pick(P[+b.dataset.i],true)});
+
+let drag=null,moved=false;
+svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,cx:vb.cx,cy:vb.cy};moved=false;svg.setPointerCapture(e.pointerId);svg.classList.add("drag")});
+svg.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(!moved)return;const k=vb.w/svg.clientWidth;vb.cx=drag.cx-dx*k;vb.cy=drag.cy-dy*k;drawMap()});
+const end=e=>{if(!drag)return;svg.classList.remove("drag");const was=moved;drag=null;try{svg.releasePointerCapture(e.pointerId)}catch(_){}if(!was){const t=document.elementFromPoint(e.clientX,e.clientY);const g=t&&t.closest&&t.closest(".pt");if(g){pick(P[+g.dataset.i],false);return}const z=t&&t.closest&&t.closest(".zn");if(z)pickZ(+z.dataset.z)}};
+svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",()=>{drag=null;svg.classList.remove("drag")});
+svg.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.closest(".pt");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(P[+g.dataset.i],false)}});
+const zoom=f=>{vb.w=Math.min(420,Math.max(14,vb.w*f));drawMap()};
+document.getElementById("zin").onclick=()=>zoom(.6);
+document.getElementById("zout").onclick=()=>zoom(1.6);
+document.getElementById("zall").onclick=()=>{vb={...START};sel=null;selZ=-1;refresh()};
+document.getElementById("zall").textContent="Reset";
+svg.addEventListener("dblclick",()=>zoom(.6));
+refresh();
+
+/* reports */
+const KEY="bam-reports";let reps=[];
+try{reps=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){reps=[]}
+const LV2=LV;
+const repBox=document.getElementById("reports"),copyBtn=document.getElementById("copyRep"),copyMsg=document.getElementById("copyMsg");
+const renderReps=()=>{repBox.innerHTML=reps.map(r=>`<div class="rep"><b>${esc(r.n)}</b> · ${esc(LV2[r.l])}${r.a?` · ${esc(r.a)}`:""}${r.t?`<br>${esc(r.t)}`:""}</div>`).join("");copyBtn.style.display=reps.length?"inline-flex":"none"};
+renderReps();
+document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();const n=document.getElementById("p-name").value.trim();if(!n)return;
+  reps.unshift({n,a:document.getElementById("p-area").value.trim(),l:document.getElementById("p-level").value,t:document.getElementById("p-notes").value.trim()});
+  try{localStorage.setItem(KEY,JSON.stringify(reps))}catch(err){}
+  e.target.reset();renderReps();copyMsg.textContent="Saved on this device. Copy your reports to send them in."});
+copyBtn.addEventListener("click",async()=>{const txt=reps.map(r=>`${r.n} | ${LV2[r.l]} | ${r.a} | ${r.t}`).join("\n");try{await navigator.clipboard.writeText(txt);copyMsg.textContent="Copied. Paste it into a message to the project team."}catch(err){copyMsg.textContent="Couldn't copy automatically. Select the reports above and copy them."}});
+}
+</script>
+</body>
+</html>
